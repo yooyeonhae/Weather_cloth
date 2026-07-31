@@ -1,0 +1,44 @@
+/*
+ * 디자인 토큰 — 아동 대상 UI 원칙(CLAUDE.md)의 수치 기준.
+ * 대상 연령: 초등 저학년(7~9세). 짧은 한글 문장은 읽을 수 있다고 전제.
+ */
+:root {
+  /* 글자 크기: 아이가 보는 화면의 본문 최소값을 20px로 잡는다(일반 웹의 16px보다 큼). */
+  --font-kid-hero: 40px; /* 오늘의 한 줄 안내 */
+  --font-kid-title: 28px;
+  --font-kid-body: 20px;
+  --font-parent-body: 16px; /* 부모용 화면(등록/설정)은 일반 크기 */
+  --font-parent-label: 14px;
+
+  --line-height-tight: 1.25;
+  --line-height-body: 1.5;
+
+  /* 터치 타깃: 아이 손가락 기준으로 넉넉하게. 이 값보다 작은 버튼은 만들지 않는다. */
+  --touch-min: 56px;
+  --touch-comfortable: 72px;
+
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+
+  --radius-md: 12px;
+  --radius-lg: 20px;
+
+  /* 팔레트: "이른 아침" — 아침 등원 준비를 도와주는 그림책 같은 따뜻한 톤 (디자인 시안 1). */
+  --color-bg: #efe6d8;
+  --color-surface: #fffbf3;
+  --color-surface-muted: #ede3d2;
+  --color-text: #2b2a28;
+  --color-text-muted: #7a7268;
+  --color-primary: #c97c3d;
+  --color-primary-strong: #a8632e;
+  --color-on-primary: #fffbf3;
+  --color-warm: #c9683d; /* 더운 날 */
+  --color-cool: #5f7f96; /* 추운 날 */
+  --color-rain: #6a7bab; /* 비 오는 날 */
+  --color-border: #ddd0bc;
+
+  --shadow-card: 0 2px 10px rgb(43 42 40 / 10%);
+}
