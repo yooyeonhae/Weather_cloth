@@ -48,17 +48,23 @@ function AppRoutes() {
 
   if (isPending) return <Loading />
   if (isError) return <DataError />
-  // 아이 이름이 없으면 온보딩부터. 옷 등록/추천 화면은 이름이 있어야 말이 된다.
-  if (!settings?.childNickname) return <SettingsScreen mode="onboarding" />
+  // 아이가 한 명도 없으면 온보딩부터(다자녀 프로필, CLAUDE.md 도메인 규칙). 그 다음 화면들은
+  // 최소 한 명은 있다는 전제로 짜여 있다.
+  if (!settings || settings.children.length === 0) return <SettingsScreen mode="onboarding" />
 
-  const nickname = settings.childNickname
+  // 활성 자녀가 아직 지정 안 됐으면(예: 방금 첫 아이를 추가한 직후) 첫 번째 자녀로 폴백한다.
+  // 바로 위에서 children.length === 0인 경우를 이미 걸러냈으므로 children[0]은 항상 존재한다.
+  const activeChild = settings.children.find((child) => child.id === settings.activeChildId) ?? settings.children[0]!
 
   return (
     <>
       <Routes>
-        <Route path="/" element={<HomeScreen childNickname={nickname} lat={settings.lat} lon={settings.lon} />} />
-        <Route path="/closet" element={<ClosetScreen childNickname={nickname} />} />
-        <Route path="/closet/new" element={<ClothingFormScreen />} />
+        <Route
+          path="/"
+          element={<HomeScreen childId={activeChild.id} childNickname={activeChild.nickname} lat={settings.lat} lon={settings.lon} />}
+        />
+        <Route path="/closet" element={<ClosetScreen childId={activeChild.id} childNickname={activeChild.nickname} />} />
+        <Route path="/closet/new" element={<ClothingFormScreen childId={activeChild.id} />} />
         <Route path="/settings" element={<SettingsScreen mode="edit" />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

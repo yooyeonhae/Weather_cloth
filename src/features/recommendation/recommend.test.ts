@@ -43,7 +43,7 @@ describe('recommendOutfit', () => {
 
     const result = recommendOutfit(weather({ temperatureC: 2 }), 'winter', clothes)
 
-    expect(result.top?.thickness).toBe('thick')
+    expect(result.tops[0]?.thickness).toBe('thick')
     expect(result.outer).not.toBeNull()
     expect(result.missingOuterHint).toBe(false)
   })
@@ -98,7 +98,7 @@ describe('recommendOutfit', () => {
 
     const result = recommendOutfit(weather({ temperatureC: 20 }), 'spring', clothes)
 
-    expect(result.top).toBeNull()
+    expect(result.tops).toHaveLength(0)
   })
 
   it('계절이 맞는 옷이 없으면 계절 제한을 완화해서라도 추천한다', () => {
@@ -110,7 +110,50 @@ describe('recommendOutfit', () => {
 
     const result = recommendOutfit(weather({ temperatureC: 20 }), 'winter', clothes)
 
-    expect(result.top).not.toBeNull()
-    expect(result.bottom).not.toBeNull()
+    expect(result.tops.length).toBeGreaterThan(0)
+    expect(result.bottoms.length).toBeGreaterThan(0)
+  })
+
+  it('상의가 1벌뿐이면 있는 만큼만(1개) 반환한다', () => {
+    const clothes = [
+      clothing({ category: 'top', thickness: 'normal' }),
+      clothing({ category: 'bottom', thickness: 'normal' }),
+      clothing({ category: 'shoes', thickness: 'normal' }),
+    ]
+
+    const result = recommendOutfit(weather({ temperatureC: 20 }), 'spring', clothes)
+
+    expect(result.tops).toHaveLength(1)
+  })
+
+  it('원피스/세트는 상·하의와 별개 후보로 최대 1개 나온다', () => {
+    const clothes = [
+      clothing({ category: 'top', thickness: 'normal' }),
+      clothing({ category: 'bottom', thickness: 'normal' }),
+      clothing({ category: 'dress', thickness: 'normal' }),
+      clothing({ category: 'dress', thickness: 'normal' }),
+      clothing({ category: 'shoes', thickness: 'normal' }),
+    ]
+
+    const result = recommendOutfit(weather({ temperatureC: 20 }), 'spring', clothes)
+
+    expect(result.dresses).toHaveLength(1)
+    expect(result.tops).toHaveLength(1)
+  })
+
+  it('최근 노출된 옷은 후순위로 밀리지만 제외되지는 않는다', () => {
+    const recent = clothing({ category: 'top', thickness: 'normal' })
+    const fresh = clothing({ category: 'top', thickness: 'normal' })
+    const clothes = [
+      recent,
+      fresh,
+      clothing({ category: 'bottom', thickness: 'normal' }),
+      clothing({ category: 'shoes', thickness: 'normal' }),
+    ]
+
+    const result = recommendOutfit(weather({ temperatureC: 20 }), 'spring', clothes, new Set([recent.id]))
+
+    expect(result.tops).toHaveLength(2)
+    expect(result.tops[0]?.id).toBe(fresh.id)
   })
 })

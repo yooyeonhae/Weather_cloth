@@ -14,9 +14,9 @@ const MAX_FILE_BYTES = 15 * 1024 * 1024 // 리사이즈 전 원본 상한
  * 자동 이미지 인식은 PRD 9장 제외 범위이므로 전부 수동 태깅이다.
  * 색상 필드도 두지 않는다(최소 속성: 카테고리/두께감/계절/방수).
  */
-export function ClothingFormScreen() {
+export function ClothingFormScreen({ childId }: { childId: string }) {
   const navigate = useNavigate()
-  const addClothing = useAddClothing()
+  const addClothing = useAddClothing(childId)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const [file, setFile] = useState<File | null>(null)

@@ -1,5 +1,5 @@
 import type { ChipOption } from '@/components/ui/ChipGroup'
-import type { ClothingCategory, ClothingThickness, Season } from '@/types/clothing'
+import type { ClothingCategory, ClothingStatus, ClothingThickness, Season } from '@/types/clothing'
 
 /**
  * 태깅 UI에서 쓰는 선택지. DB enum과 값이 1:1로 대응해야 한다.
@@ -10,6 +10,7 @@ export const CATEGORY_OPTIONS: readonly ChipOption<ClothingCategory>[] = [
   { value: 'bottom', label: '하의', emoji: '👖' },
   { value: 'outer', label: '아우터', emoji: '🧥' },
   { value: 'shoes', label: '신발', emoji: '👟' },
+  { value: 'dress', label: '원피스/세트', emoji: '👗' },
 ]
 
 export const THICKNESS_OPTIONS: readonly ChipOption<ClothingThickness>[] = [
@@ -36,4 +37,11 @@ export const CATEGORY_EMOJI: Record<ClothingCategory, string> = {
   bottom: '👖',
   outer: '🧥',
   shoes: '👟',
+  dress: '👗',
 }
+
+export const STATUS_OPTIONS: readonly ChipOption<ClothingStatus>[] = [
+  { value: 'available', label: '입을 수 있음' },
+  { value: 'laundry', label: '세탁 대기' },
+  { value: 'unavailable', label: '입을 수 없음' },
+]

@@ -2,20 +2,24 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { supabase } from '@/data/supabaseClient'
-import { useSaveSettings, useSettings } from './queries'
+import { ChildrenSection } from './ChildrenSection'
+import { DashboardSection } from './DashboardSection'
+import { DressCodeSection } from './DressCodeSection'
+import { useSaveRegionSettings, useSettings } from './queries'
+import { ShoppingLinksSection } from './ShoppingLinksSection'
 
 /**
- * 아이 이름 + 날씨 조회 기준 지역 (부모용 화면).
- * 최초 진입 시에는 온보딩으로, 이후에는 설정 화면으로 같은 화면을 쓴다.
- *
- * 지역을 여러 개 저장하는 즐겨찾기 기능은 PRD Should 항목이라 만들지 않는다. 여기서는 한 곳만.
+ * 설정 화면. 온보딩(첫 진입, 아이+지역만 최소로)과 이후 편집(아이 관리 전체 + 쇼핑몰 +
+ * 지정복 + 대시보드)에서 같은 화면을 쓰되, 편집 모드에서만 확장 섹션을 보여준다.
  */
 export function SettingsScreen({ mode }: { mode: 'onboarding' | 'edit' }) {
   const navigate = useNavigate()
   const { data: settings } = useSettings()
-  const saveSettings = useSaveSettings()
+  const saveRegion = useSaveRegionSettings()
 
-  const [nickname, setNickname] = useState(settings?.childNickname ?? '')
+  const children = settings?.children ?? []
+  const activeChildId = settings?.activeChildId ?? children[0]?.id ?? null
+
   const [regionLabel, setRegionLabel] = useState(settings?.regionLabel ?? '집')
   const [coords, setCoords] = useState<{ lat: number; lon: number } | null>(
     settings?.lat != null && settings?.lon != null ? { lat: settings.lat, lon: settings.lon } : null,
@@ -47,16 +51,15 @@ export function SettingsScreen({ mode }: { mode: 'onboarding' | 'edit' }) {
     )
   }
 
-  function handleSubmit(event: React.FormEvent) {
+  function handleRegionSubmit(event: React.FormEvent) {
     event.preventDefault()
-    saveSettings.mutate(
+    saveRegion.mutate(
+      { regionLabel: regionLabel.trim(), lat: coords?.lat ?? null, lon: coords?.lon ?? null },
       {
-        childNickname: nickname.trim(),
-        regionLabel: regionLabel.trim(),
-        lat: coords?.lat ?? null,
-        lon: coords?.lon ?? null,
+        onSuccess: () => {
+          if (mode === 'onboarding' && children.length > 0) navigate('/')
+        },
       },
-      { onSuccess: () => navigate('/') },
     )
   }
 
@@ -66,23 +69,12 @@ export function SettingsScreen({ mode }: { mode: 'onboarding' | 'edit' }) {
       <p className="screen__lead">
         {mode === 'onboarding'
           ? '아이 이름과 날씨를 확인할 곳만 정하면 준비가 끝납니다.'
-          : '아이 이름과 날씨를 확인할 곳을 바꿀 수 있습니다.'}
+          : '아이·지역·쇼핑몰·지정복을 관리할 수 있습니다.'}
       </p>
 
-      <form className="form" onSubmit={handleSubmit}>
-        <label className="field">
-          <span className="field__label">아이를 부르는 이름</span>
-          <input
-            className="field__input"
-            required
-            maxLength={20}
-            placeholder="예: 지우"
-            value={nickname}
-            onChange={(e) => setNickname(e.target.value)}
-          />
-          <span className="field__hint">화면에 표시될 이름입니다. 실명이 아니어도 됩니다.</span>
-        </label>
+      <ChildrenSection children={children} activeChildId={activeChildId} />
 
+      <form className="form" onSubmit={handleRegionSubmit}>
         <label className="field">
           <span className="field__label">날씨를 확인할 곳</span>
           <input
@@ -111,20 +103,29 @@ export function SettingsScreen({ mode }: { mode: 'onboarding' | 'edit' }) {
           {locationError && <p className="alert alert--error">{locationError}</p>}
         </div>
 
-        {saveSettings.isError && <p className="alert alert--error">저장하지 못했습니다. 다시 시도해주세요.</p>}
+        {saveRegion.isError && <p className="alert alert--error">저장하지 못했습니다. 다시 시도해주세요.</p>}
 
-        <Button type="submit" disabled={saveSettings.isPending || nickname.trim().length === 0}>
-          {saveSettings.isPending ? '저장 중…' : mode === 'onboarding' ? '시작하기' : '저장'}
+        <Button type="submit" disabled={saveRegion.isPending}>
+          {saveRegion.isPending ? '저장 중…' : mode === 'onboarding' ? '시작하기' : '지역 저장'}
         </Button>
         {mode === 'onboarding' && (
-          <p className="field__hint">위치는 나중에 추가해도 됩니다. 없으면 계절 기준으로 추천합니다.</p>
+          <p className="field__hint">
+            {children.length === 0
+              ? '먼저 위에서 아이를 추가해주세요. 위치는 나중에 추가해도 됩니다.'
+              : '위치는 나중에 추가해도 됩니다. 없으면 계절 기준으로 추천합니다.'}
+          </p>
         )}
       </form>
 
       {mode === 'edit' && (
-        <Button type="button" variant="secondary" onClick={() => supabase.auth.signOut()}>
-          로그아웃
-        </Button>
+        <>
+          <ShoppingLinksSection />
+          {activeChildId && <DressCodeSection childId={activeChildId} />}
+          {activeChildId && <DashboardSection childId={activeChildId} />}
+          <Button type="button" variant="secondary" onClick={() => supabase.auth.signOut()}>
+            로그아웃
+          </Button>
+        </>
       )}
     </main>
   )

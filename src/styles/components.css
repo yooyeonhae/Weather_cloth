@@ -319,6 +319,72 @@
   min-height: var(--touch-min);
 }
 
+.closet-card__status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  padding: 0 var(--space-md);
+}
+
+.closet-card__status .chip {
+  min-height: 40px;
+  padding: 0 var(--space-sm);
+  font-size: var(--font-parent-label);
+}
+
+/* ---------- 옷장 선택 모드(오늘 코디에 추가, PRD 6.1 3번) ---------- */
+.closet-grid--compact {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.closet-card--selectable {
+  padding-bottom: 0;
+}
+
+.closet-card__select {
+  position: relative;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  display: block;
+}
+
+.closet-card__select-mark {
+  position: absolute;
+  top: var(--space-sm);
+  right: var(--space-sm);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+
+.closet-card--selected {
+  outline: 3px solid var(--color-primary);
+}
+
+.pick-bar {
+  position: fixed;
+  bottom: calc(var(--touch-comfortable) + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 560px;
+  padding: var(--space-md);
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+}
+
+.pick-bar .btn {
+  width: 100%;
+}
+
 /* ---------- 오늘의 추천(홈) ---------- */
 .home__date {
   font-size: var(--font-parent-label);
@@ -389,6 +455,104 @@
   font-size: var(--font-parent-label);
   color: var(--color-text-muted);
   margin: calc(-1 * var(--space-md)) 0 var(--space-lg);
+}
+
+.home__air-quality {
+  font-size: var(--font-parent-label);
+  color: var(--color-text-muted);
+  margin: calc(-1 * var(--space-sm)) 0 var(--space-md);
+}
+
+.home__message-row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-sm);
+}
+
+.home__message-row .home__message {
+  flex: 1;
+}
+
+.tts-button {
+  flex-shrink: 0;
+  width: var(--touch-comfortable);
+  min-height: var(--touch-comfortable);
+  font-size: 28px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.home__comment {
+  font-size: var(--font-parent-body);
+  color: var(--color-text);
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  margin: 0 0 var(--space-lg);
+}
+
+.home__comment-edit,
+.home__comment-add {
+  background: none;
+  border: none;
+  color: var(--color-primary-strong);
+  font-weight: 600;
+  text-decoration: underline;
+  padding: 0;
+  margin-left: var(--space-sm);
+}
+
+.home__comment-add {
+  display: block;
+  margin: calc(-1 * var(--space-md)) 0 var(--space-lg);
+  min-height: var(--touch-min);
+}
+
+.home__comment-form {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0 0 var(--space-lg);
+}
+
+.home__comment-form__actions {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.home__tomorrow-hint {
+  font-size: var(--font-parent-body);
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  margin: 0 0 var(--space-lg);
+}
+
+.outfit-group {
+  margin-bottom: var(--space-sm);
+}
+
+.outfit-group__label {
+  font-size: var(--font-parent-label);
+  color: var(--color-text-muted);
+  margin: 0 0 var(--space-xs);
+}
+
+.outfit-card__remove {
+  min-height: var(--touch-min);
+  background: none;
+  border: none;
+  color: #b3382f;
+  font-weight: 600;
+}
+
+.shopping-links__list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-lg);
+  display: grid;
+  gap: var(--space-sm);
 }
 
 .outfit-grid {
@@ -471,6 +635,116 @@
   margin: 0;
   color: var(--color-text-muted);
   font-size: var(--font-parent-body);
+}
+
+/* ---------- 설정 화면 하위 섹션(아이/쇼핑몰/지정복/대시보드) ---------- */
+.settings-section {
+  margin: 0 0 var(--space-xl);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--color-border);
+}
+
+.settings-section__title {
+  font-size: 20px;
+  margin: 0 0 var(--space-md);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: var(--font-parent-label);
+  font-weight: 600;
+}
+
+.children-list,
+.link-list,
+.dress-code-list,
+.dashboard-neglected__list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-md);
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.children-list__item,
+.link-list__item {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.children-list__name,
+.link-list__label {
+  flex: 1;
+  font-weight: 600;
+}
+
+.children-list__rename {
+  display: flex;
+  flex: 1;
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+.dress-code-list__item {
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.dress-code-list__row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.dress-code-list__day {
+  font-weight: 700;
+  width: 48px;
+}
+
+.dress-code-list__current {
+  flex: 1;
+  color: var(--color-text-muted);
+}
+
+.dress-code-pick {
+  width: 100%;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: none;
+}
+
+.dress-code-pick--on {
+  border-color: var(--color-primary);
+}
+
+.dashboard-chart {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+.dashboard-neglected__list li {
+  font-size: var(--font-parent-label);
+  color: var(--color-text-muted);
 }
 
 /* ---------- 하단 내비게이션 ---------- */
