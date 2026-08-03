@@ -154,33 +154,35 @@ export function HomeScreen({
       <p className="home__date">{TODAY_LABEL_FORMAT.format(today)}</p>
       <h1 className="screen__title">{childNickname}, 좋은 아침!</h1>
 
-      <div className="home__weather-card">
-        <WeatherIcon weather={weather} />
-        <div>
-          <p className="home__weather-card__temp">{weather.temperatureC}°</p>
-          <p className="home__weather-card__desc">
-            {weatherConditionLabel(weather)}
-            {weather.humidityPercent != null && <> · 습도 {weather.humidityPercent}%</>}
-          </p>
+      <div className="home__today-card">
+        <div className="home__weather-row">
+          <WeatherIcon weather={weather} />
+          <div>
+            <p className="home__weather-card__temp">{weather.temperatureC}°</p>
+            <p className="home__weather-card__desc">
+              {weatherConditionLabel(weather)}
+              {weather.humidityPercent != null && <> · 습도 {weather.humidityPercent}%</>}
+            </p>
+          </div>
         </div>
-      </div>
 
-      {airQuality && <p className="home__air-quality">미세먼지 {AIR_QUALITY_LABEL[airQuality.grade]}</p>}
+        {airQuality && <p className="home__air-quality">미세먼지 {AIR_QUALITY_LABEL[airQuality.grade]}</p>}
 
-      <div className="home__message-row">
-        <p className="home__message">
-          {outfit.message.split(outfit.tempPhrase).map((chunk, i, chunks) => (
-            <Fragment key={i}>
-              {chunk}
-              {i < chunks.length - 1 && <em className="home__message-highlight">{outfit.tempPhrase}</em>}
-            </Fragment>
-          ))}
-        </p>
-        {canSpeak && (
-          <button type="button" className="tts-button" aria-label="읽어주기" onClick={() => speak(speakText)}>
-            🔊
-          </button>
-        )}
+        <div className="home__message-row">
+          <p className="home__message">
+            {outfit.message.split(outfit.tempPhrase).map((chunk, i, chunks) => (
+              <Fragment key={i}>
+                {chunk}
+                {i < chunks.length - 1 && <em className="home__message-highlight">{outfit.tempPhrase}</em>}
+              </Fragment>
+            ))}
+          </p>
+          {canSpeak && (
+            <button type="button" className="tts-button" aria-label="읽어주기" onClick={() => speak(speakText)}>
+              🔊
+            </button>
+          )}
+        </div>
       </div>
 
       {comment && !editingComment && (

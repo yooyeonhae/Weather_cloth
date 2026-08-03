@@ -107,7 +107,11 @@ export function recommendOutfit<T extends Clothing>(
   const tops = pickItems(clothes, 'top', season, desired, false, 2, recentClothingIds)
   const bottoms = pickItems(clothes, 'bottom', season, desired, false, 2, recentClothingIds)
   const dresses = pickItems(clothes, 'dress', season, desired, false, 1, recentClothingIds)
-  const shoes = pickItems(clothes, 'shoes', season, desired, rainy, 1, recentClothingIds)[0] ?? null
+
+  // 방수 신발(장화)은 비/눈 오는 날에만 후보에 들어간다(PRD 6.3 15번) — 맑은 날은 아예 제외.
+  const shoePool = rainy ? clothes : clothes.filter((item) => item.category !== 'shoes' || !item.waterproof)
+  const shoes = pickItems(shoePool, 'shoes', season, desired, rainy, 1, recentClothingIds)[0] ?? null
+
   const outer = outerNeeded ? (pickItems(clothes, 'outer', season, desired, rainy, 1, recentClothingIds)[0] ?? null) : null
   const { message, tempPhrase } = weatherMessage(weather.temperatureC, rainy)
 

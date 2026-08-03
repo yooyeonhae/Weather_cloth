@@ -3,6 +3,9 @@ import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { ChipGroup, MultiChipGroup } from '@/components/ui/ChipGroup'
 import type { ClothingCategory, ClothingThickness, Season } from '@/types/clothing'
+import { CATEGORY_LABEL } from '@/types/clothing'
+import type { CategoryGuess } from './classify'
+import { guessCategoryFromImageUrl } from './classify'
 import { CATEGORY_OPTIONS, SEASON_OPTIONS, THICKNESS_OPTIONS } from './options'
 import { useAddClothing } from './queries'
 
@@ -11,8 +14,9 @@ const MAX_FILE_BYTES = 15 * 1024 * 1024 // 리사이즈 전 원본 상한
 /**
  * 옷 사진 등록 + 속성 태깅 (부모용 화면).
  *
- * 자동 이미지 인식은 PRD 9장 제외 범위이므로 전부 수동 태깅이다.
- * 색상 필드도 두지 않는다(최소 속성: 카테고리/두께감/계절/방수).
+ * 카테고리(상/하의/신발)는 사진에서 온디바이스로 자동 추정해 제안하지만(PRD 6.3 14번),
+ * 확인/거부와 무관하게 아래 수동 카테고리 칩은 항상 그대로 열려 있다. 색상/두께감 자동
+ * 추정은 여전히 9장 제외 범위라 색상 필드는 두지 않는다(최소 속성: 카테고리/두께감/계절/방수).
  */
 export function ClothingFormScreen({ childId }: { childId: string }) {
   const navigate = useNavigate()
@@ -27,6 +31,10 @@ export function ClothingFormScreen({ childId }: { childId: string }) {
   const [waterproof, setWaterproof] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
 
+  const [classifying, setClassifying] = useState(false)
+  const [suggestion, setSuggestion] = useState<CategoryGuess | null>(null)
+  const [suggestionDismissed, setSuggestionDismissed] = useState(false)
+
   useEffect(() => {
     if (!file) {
       setPreviewUrl(null)
@@ -36,6 +44,25 @@ export function ClothingFormScreen({ childId }: { childId: string }) {
     setPreviewUrl(url)
     return () => URL.revokeObjectURL(url)
   }, [file])
+
+  useEffect(() => {
+    setSuggestion(null)
+    setSuggestionDismissed(false)
+    if (!previewUrl) {
+      setClassifying(false)
+      return
+    }
+    setClassifying(true)
+    let cancelled = false
+    guessCategoryFromImageUrl(previewUrl).then((guess) => {
+      if (cancelled) return
+      setSuggestion(guess)
+      setClassifying(false)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [previewUrl])
 
   function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
     const selected = event.target.files?.[0] ?? null
@@ -96,6 +123,24 @@ export function ClothingFormScreen({ childId }: { childId: string }) {
             옷만 보이게 찍으면 아이가 알아보기 쉽습니다. 저장 전에 자동으로 크기를 줄입니다.
           </span>
         </div>
+
+        {classifying && <p className="field__hint">사진을 확인하고 있어요…</p>}
+
+        {!classifying && suggestion && !category && !suggestionDismissed && (
+          <div className="photo-suggest">
+            <p className="photo-suggest__text">
+              이 옷은 <strong>{CATEGORY_LABEL[suggestion.category]}</strong>인 것 같아요. 맞아요?
+            </p>
+            <div className="photo-suggest__actions">
+              <Button type="button" size="parent" onClick={() => setCategory(suggestion.category)}>
+                네, 맞아요
+              </Button>
+              <Button type="button" variant="secondary" onClick={() => setSuggestionDismissed(true)}>
+                아니요, 직접 고를게요
+              </Button>
+            </div>
+          </div>
+        )}
 
         <ChipGroup legend="어떤 옷인가요?" options={CATEGORY_OPTIONS} value={category} onChange={setCategory} required />
 

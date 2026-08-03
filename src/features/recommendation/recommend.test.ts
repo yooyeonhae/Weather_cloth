@@ -88,6 +88,30 @@ describe('recommendOutfit', () => {
     expect(result.shoes?.waterproof).toBe(true)
   })
 
+  it('맑은 날에는 방수 신발(장화)을 후보에서 제외한다', () => {
+    const clothes = [
+      clothing({ category: 'top', thickness: 'normal' }),
+      clothing({ category: 'bottom', thickness: 'normal' }),
+      clothing({ category: 'shoes', thickness: 'normal', waterproof: true }),
+    ]
+
+    const result = recommendOutfit(weather({ temperatureC: 20, precipitationType: 'none' }), 'spring', clothes)
+
+    expect(result.shoes).toBeNull()
+  })
+
+  it('비/눈이 오는 날에는 방수 신발(장화)이 다시 후보에 들어온다', () => {
+    const clothes = [
+      clothing({ category: 'top', thickness: 'normal' }),
+      clothing({ category: 'bottom', thickness: 'normal' }),
+      clothing({ category: 'shoes', thickness: 'normal', waterproof: true }),
+    ]
+
+    const result = recommendOutfit(weather({ temperatureC: 20, precipitationType: 'rain' }), 'spring', clothes)
+
+    expect(result.shoes?.waterproof).toBe(true)
+  })
+
   it('세탁 대기/입을 수 없음 상태의 옷은 후보에서 제외한다', () => {
     const clothes = [
       clothing({ category: 'top', thickness: 'normal', status: 'laundry' }),

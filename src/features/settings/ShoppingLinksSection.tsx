@@ -42,6 +42,9 @@ export function ShoppingLinksSection() {
           {links.map((link) => (
             <li key={link.id} className="link-list__item">
               <span className="link-list__label">{link.label}</span>
+              <a className="link-list__visit" href={link.url} target="_blank" rel="noopener noreferrer">
+                바로가기
+              </a>
               <Button type="button" variant="danger" onClick={() => deleteLink.mutate(link.id)}>
                 삭제
               </Button>

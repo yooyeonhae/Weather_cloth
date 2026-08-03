@@ -242,6 +242,25 @@
   font-size: 48px;
 }
 
+/* ---------- 옷 사진 카테고리 자동 인식 제안(PRD 6.3 14번) ---------- */
+.photo-suggest {
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.photo-suggest__text {
+  margin: 0;
+}
+
+.photo-suggest__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
 /* ---------- 옷장 그리드 ---------- */
 .closet-grid {
   list-style: none;
@@ -392,16 +411,22 @@
   margin: 0 0 var(--space-xs);
 }
 
-.home__weather-card {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
+/* 날씨 + 오늘의 한마디를 한 상자로 묶는다(PRD 6.3 16번). 카드 테두리/배경/그림자는
+ * 이 바깥 상자 하나만 갖고, 안의 날씨 줄/메시지는 순수 레이아웃만 담당한다. */
+.home__today-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
   padding: var(--space-md);
   margin: var(--space-md) 0 var(--space-lg);
+}
+
+.home__weather-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  margin: 0 0 var(--space-md);
 }
 
 .home__weather-card__icon {
@@ -434,16 +459,11 @@
 }
 
 .home__message {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-  padding: var(--space-lg) var(--space-md);
   font-size: var(--font-kid-hero);
   font-weight: 700;
   line-height: var(--line-height-tight);
   color: var(--color-text);
-  margin: 0 0 var(--space-lg);
+  margin: 0;
 }
 
 .home__message-highlight {
@@ -460,7 +480,7 @@
 .home__air-quality {
   font-size: var(--font-parent-label);
   color: var(--color-text-muted);
-  margin: calc(-1 * var(--space-sm)) 0 var(--space-md);
+  margin: 0 0 var(--space-md);
 }
 
 .home__message-row {
@@ -555,24 +575,26 @@
   gap: var(--space-sm);
 }
 
+/* 3열로 좁혀 사진을 작게 만들어, 추천된 옷(상의2·하의2·세트1·아우터·신발)이 스크롤 없이
+ * 한눈에 들어오게 한다(PRD 6.3 18번). */
 .outfit-grid {
   list-style: none;
   padding: 0;
-  margin: 0 0 var(--space-lg);
+  margin: 0 0 var(--space-md);
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-md);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
 }
 
 .outfit-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
   overflow: hidden;
   display: grid;
-  gap: var(--space-sm);
-  padding-bottom: var(--space-md);
+  gap: var(--space-xs);
+  padding-bottom: var(--space-sm);
   text-align: center;
 }
 
@@ -586,7 +608,7 @@
 .outfit-card__photo--missing {
   display: grid;
   place-items: center;
-  font-size: 56px;
+  font-size: 36px;
 }
 
 .outfit-card__label {
@@ -601,7 +623,7 @@
 }
 
 .outfit-card--skeleton {
-  min-height: 180px;
+  min-height: 120px;
   background: linear-gradient(100deg, var(--color-surface-muted) 30%, var(--color-surface) 50%, var(--color-surface-muted) 70%);
   background-size: 200% 100%;
   animation: shimmer 1.2s linear infinite;
@@ -688,6 +710,15 @@
 .link-list__label {
   flex: 1;
   font-weight: 600;
+}
+
+.link-list__visit {
+  min-height: var(--touch-min);
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-primary-strong);
+  font-weight: 600;
+  text-decoration: underline;
 }
 
 .children-list__rename {
